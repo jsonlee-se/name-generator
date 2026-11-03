@@ -30,12 +30,3 @@ print(response.json())
 
 Replace `'http://localhost:5000/get_name'` with the URL of your deployed API.
 
-## Development
-
-To run the project locally, you need to have Python installed and the modal package. Then, you can run the `api.py` file:
-
-```sh
-modal deploy api.py
-```
-
-This will start a modal endpoint, and you can access the API endpoints given by modal in the terminal.
