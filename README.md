@@ -1,17 +1,25 @@
 # Name Generator API
 
-This project provides a simple API for generating random names. It includes two types of name generators: a general name generator and a Pokémon-themed name generator.
+This project provides a simple API for generating names. It includes a general name generator and a Pokémon-themed name generator. Each generator can return a random name, or a name that stays unique for a registered session.
 
 ## Files
 
-- `api.py`: This is the main file that sets up the web endpoints for the name generators.
-- `name_generator.py`: This file contains the logic for generating a random name by combining an adjective and an animal name.
-- `poke_name_gen.py`: This file contains the logic for generating a random Pokémon-themed name by combining a nature and a Pokémon name.
+- `main.py`: Sets up the web endpoints for the name generators.
+- `name_generator.py`: Generates a random name by combining an adjective and an animal name.
+- `poke_name_gen.py`: Generates a random Pokémon-themed name by combining a nature and a Pokémon name.
+- `unique_pool.py`: Tracks registered sessions and the names each session has not used yet.
 
 ## API Endpoints
 
-- `get_name`: This endpoint returns a randomly generated name from the general name generator.
-- `get_pokemon_name`: This endpoint returns a randomly generated name from the Pokémon-themed name generator.
+- `GET /names`: Returns a randomly generated name. The same name can be returned again.
+- `GET /pokenames`: Returns a randomly generated Pokémon-themed name. The same name can be returned again.
+- `POST /register-session`: Creates a session and returns `{"session": "<uuid>"}` with status `201`. Use that id for the unique endpoints. One id works for both generators.
+- `GET /unique-names?session=<id>`: Returns an adjective-animal name that this session has not received yet.
+- `GET /unique-pokenames?session=<id>`: Returns a nature-Pokémon name that this session has not received yet.
+- `DELETE /unique-names?session=<id>`: Clears the unused animal names for that session so the next draw starts from the full list. The session stays registered. Status `204`.
+- `DELETE /unique-pokenames?session=<id>`: Clears the unused Pokémon names for that session. The session stays registered. Status `204`.
+
+An unknown session id returns `404`. When every combination for that session has already been issued, the unique endpoint returns `409` until you reset it. Issued names are remembered in memory and are forgotten when the API process restarts.
 
 ## License
 
@@ -19,14 +27,17 @@ This project is licensed under the MIT License. For more details, see the [`LICE
 
 ## Usage
 
-To use this API, you need to call the desired endpoint. Here's an example of how to use the `get_name` endpoint:
+Start the API, register a session, then request a unique name:
 
 ```python
 import requests
 
-response = requests.get('http://localhost:5000/get_name')
+session = requests.post("http://localhost:8000/register-session").json()["session"]
+response = requests.get(
+    "http://localhost:8000/unique-names",
+    params={"session": session},
+)
 print(response.json())
 ```
 
-Replace `'http://localhost:5000/get_name'` with the URL of your deployed API.
-
+`GET /names` and `GET /pokenames` do not need a session.
